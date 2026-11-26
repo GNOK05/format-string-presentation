@@ -2,53 +2,65 @@
 
 Slide 18–25 · 8 phút
 
+Đọc phần lời nói ngay dưới mốc thời gian. Chữ nghiêng trong ngoặc vuông là thao tác trên sân khấu. Thay tên người bàn giao trước khi tập.
+
 ## Slide 18 — CVE-2012-0809 trong sudo
 
 **17:00–18:05** · 65 giây
 
-CVE định danh một lỗi cụ thể. Debian ghi nhận sudo 1.8.0 đến 1.8.3p1 chịu ảnh hưởng ở cơ chế gỡ lỗi. Phân tích lý do đường gỡ lỗi vẫn phải được rà soát: nó chạy trong bối cảnh chương trình quản lý đặc quyền. Dẫn nguồn Debian để kiểm chứng phạm vi.
+Cảm ơn bạn. Nhóm em dùng CVE-2012-0809 để minh họa tại sao bối cảnh chạy lại quan trọng. Debian ghi nhận một lỗi chuỗi định dạng trong cơ chế gỡ lỗi của sudo, ảnh hưởng từ phiên bản 1.8.0 đến 1.8.3p1. Trong bối cảnh đó, người dùng cục bộ có thể leo thang đặc quyền. Hai mã trên bài có vai trò khác nhau: CWE-134 mô tả dạng điểm yếu, còn CVE-2012-0809 xác định sự cố cụ thể này. Bài học cho nhóm là phải rà soát cả các đường ghi log và gỡ lỗi, nhất là trong phần mềm chạy với đặc quyền.
 
 ## Slide 19 — Đánh giá ảnh hưởng bằng mô hình CIA
 
 **18:05–19:00** · 55 giây
 
-Với mỗi trục, đặt một câu hỏi định lượng được: dữ liệu nào có thể lộ, trạng thái nào có thể bị sai, và dịch vụ mất khả năng phục vụ trong bao lâu. Áp vào ví dụ sudo ở mức bối cảnh: nếu đặc quyền thay đổi, phạm vi ảnh hưởng lớn hơn tiến trình quyền thấp.
+Để đánh giá hậu quả, mình dùng mô hình CIA. Chữ C là tính bí mật: dữ liệu nội bộ nào có thể bị lộ và ai nhìn thấy? Chữ I là tính toàn vẹn: dữ liệu hoặc trạng thái nào có thể bị đổi, và quyết định nào bị ảnh hưởng? Chữ A là tính sẵn sàng: chương trình có thể dừng, và người dùng bị gián đoạn trong bao lâu? Với trường hợp sudo, đặc quyền làm phạm vi hậu quả có thể rộng hơn so với một tiến trình quyền thấp. Ba câu hỏi này giúp mình giải thích mức độ ảnh hưởng bằng hậu quả cụ thể.
 
 ## Slide 20 — Format String và Buffer Overflow
 
 **19:00–19:55** · 55 giây
 
-Hai điểm yếu khác nhau ở nguyên nhân. Đổi sang snprintf giới hạn lượng ghi vào đích, nhưng nếu mẫu đến từ nguồn ngoài, ranh giới định dạng vẫn sai. Ngược lại, mẫu cố định không làm một thao tác sao chép ở nơi khác trở nên hợp lệ. Rà soát riêng cả nguồn mẫu lẫn dung lượng đích.
+Format String và Buffer Overflow đều có thể ảnh hưởng tới bộ nhớ, nhưng nguyên nhân cần kiểm tra khác nhau. Với lỗi Format String, mình lần theo nguồn của mẫu để xem dữ liệu có lọt vào vị trí điều khiển hay không. Với ví dụ CWE-120 trên slide, mình kiểm tra thao tác sao chép có thể vượt dung lượng đích hay không. Một tình huống dễ nhầm là đổi sang snprintf. Dùng snprintf giúp giới hạn số byte ghi vào vùng đệm. Mình vẫn cần cung cấp mẫu phù hợp để dữ liệu bên ngoài chỉ đi vào các đối số dữ liệu.
 
 ## Slide 21 — Các lớp bảo vệ bộ nhớ
 
 **19:55–20:55** · 60 giây
 
-ASLR làm một số địa chỉ thay đổi giữa các lần chạy. NX kiểm soát quyền thực thi trên trang. Stack protector dùng giá trị bảo vệ để phát hiện một số dạng ghi đè. Từng biện pháp có mục tiêu khác nhau và hiệu lực phụ thuộc cách dựng chương trình, hệ điều hành và phần cứng. Chuyển sang phát hiện tại mã nguồn.
+Có ba lớp bảo vệ thường được nhắc đến. ASLR làm vị trí của một số vùng địa chỉ thay đổi. NX giới hạn quyền thực thi trên những trang được đánh dấu không thực thi. Stack protector có thể phát hiện một số thay đổi bất thường trên stack. Mỗi lớp giải quyết một vấn đề riêng và hiệu quả còn phụ thuộc bản dựng cũng như hệ thống. Quay lại ví dụ của nhóm, cách can thiệp trực tiếp nhất là sửa vị trí truyền thông báo. Khi mẫu do chương trình kiểm soát, các ký hiệu trong thông báo được xử lý như dữ liệu.
 
 ## Slide 22 — Phát hiện khi rà soát và biên dịch
 
 **20:55–21:50** · 55 giây
 
-Cờ `-Wformat=2` mở rộng kiểm tra định dạng. `-Werror=format-security` nâng nhóm cảnh báo bảo mật tương ứng thành lỗi. Trình biên dịch có thể không thấy quan hệ nguồn dữ liệu qua mọi lớp bao, nên đọc luồng dữ liệu và kiểm thử hồi quy vẫn có ích.
+Để phát hiện sớm, nhóm em đề xuất bắt đầu từ việc rà soát đối số mẫu. Ngoài printf, cần xem cả hàm bao ghi log, vì chuỗi có thể đi qua nhiều lớp trước khi tới hàm định dạng. Với GCC, cờ Wformat bằng 2 tăng phạm vi kiểm tra, còn Werror format-security nâng nhóm cảnh báo bảo mật đó thành lỗi biên dịch. Cuối cùng, mình có thể giữ một kiểm thử nhỏ: đưa thông báo chứa dấu phần trăm vào và so sánh đầu ra với chuỗi mong đợi. Kiểm thử đó sẽ nhắc mình nếu hành vi in nguyên văn bị thay đổi.
 
 ## Slide 23 — Khắc phục tại nơi gọi
 
 **21:50–22:50** · 60 giây
 
-Truyền thông báo vào vị trí dữ liệu qua `%s`. Nếu chỉ cần xuất văn bản, fputs ghi trực tiếp và không tự thêm xuống dòng. Nếu cần ghi vào bộ đệm, dùng mẫu cố định với snprintf và kiểm tra kết quả âm hoặc kết quả lớn hơn hay bằng dung lượng.
+Đây là bản sửa ở mức mã nguồn. Với printf, mình đặt mẫu cố định chứa phần trăm s, rồi đưa message vào đối số kế tiếp. Khi ghi log bằng fprintf, cách làm tương tự. Nếu mục đích chỉ là ghi văn bản, fputs cũng là một lựa chọn và hàm này không tự thêm xuống dòng. Khi ghi vào vùng đệm bằng snprintf, ngoài việc dùng mẫu phù hợp, mình nên kiểm tra giá trị trả về nếu cắt ngắn có ảnh hưởng. Kết quả âm báo lỗi. Kết quả bằng hoặc lớn hơn dung lượng cho biết đầu ra không vừa.
 
 ## Slide 24 — Chạy lại bản đã sửa
 
 **22:50–24:05** · 75 giây
 
-Chạy `make demo-fixed`. Chỉ vào hai dấu phần trăm còn nguyên trong kết quả. Nếu cần dựng lại, dùng `make -B demo-fixed`. GDB tùy chọn: `gdb -q ./build/05_secure`, rồi `start`, `next` nếu cần để qua dòng khởi tạo, `print message`, `continue`. Chỉ quan sát biến hợp lệ trong bản sửa. Câu kiểm tra: vì sao sửa vị trí truyền dữ liệu làm kết quả đổi?
+Mời mọi người nhìn lại terminal. Lần này mình chạy bản sửa với đúng thông báo lúc nãy.
+
+*[Trong thư mục `demo`, chạy `make demo-fixed`. Đợi kết quả.]*
+
+Màn hình vẫn in “Tien do: 100”, nhưng lần này giữ cả hai dấu phần trăm. Ở lời gọi này, printf phân tích mẫu cố định chỉ dẫn nó in một chuỗi. Hai dấu phần trăm nằm trong chuỗi dữ liệu ấy, nên được giữ nguyên.
+
+*[Chỉ vào hai dấu cuối dòng.]*
+
+Như vậy, điều cần kiểm tra khi viết bản sửa là thông báo đã được chuyển sang đúng vị trí, rồi đối chiếu đầu ra với dữ liệu đầu vào.
+
+*[Quay lại slide. Nếu diễn tập còn dư thời gian, xem hướng dẫn GDB trong `demo/README.md`.]*
 
 ## Slide 25 — Kết luận và Q&A
 
 **24:05–25:00** · 55 giây
 
-Chốt ba thao tác khi đọc mã: xác định vị trí mẫu, truy nguồn mẫu, và đối chiếu các đối số. Mời lớp giải thích vì sao snprintf không thay thế việc cố định mẫu. Nếu phần hỏi đáp diễn ra sau mốc 25 phút, dành phần cuối slide để mở câu hỏi và dùng tài liệu hỏi đáp riêng.
+Trước khi kết thúc, nhóm em xin tóm tắt bằng ba thao tác khi đọc mã. Một là xác định đối số nào làm mẫu. Hai là truy xem nguồn nào quyết định mẫu ấy. Ba là kiểm tra các đối số có đủ và đúng kiểu không. Trong demo, chỉ cần đổi vị trí của thông báo, kết quả đổi từ một dấu phần trăm thành hai dấu như dữ liệu ban đầu. Các nguồn để đọc thêm nằm cuối slide. Cảm ơn thầy cô và các bạn đã lắng nghe. Nhóm em xin nhận câu hỏi.
 
 ## Khi diễn tập
 
