@@ -4,7 +4,7 @@ STRICT = -Werror=format-security
 PROGRAMS = 01_basic 02_vulnerable 03_memory_leak 04_memory_write 05_secure
 BINARIES = $(addprefix build/,$(PROGRAMS))
 
-.PHONY: all demo-risk demo-fixed check clean
+.PHONY: all demo-risk demo-fixed demo-record check clean
 all: $(BINARIES)
 
 build:
@@ -21,6 +21,13 @@ demo-risk: build/02_vulnerable
 
 demo-fixed: build/05_secure
 	./build/05_secure
+
+demo-record: build/02_vulnerable build/05_secure
+	@$(CC) $(CPPFLAGS) -dM -E -include sample.h -x c - < /dev/null | sed -n 's/^#define SAMPLE_MESSAGE "\(.*\)"$$/DAU VAO CO DINH              | \1/p'
+	@printf '%s' 'TRUOC | printf(message)      | '
+	@./build/02_vulnerable
+	@printf '%s' 'SAU   | printf("%s", ...)    | '
+	@./build/05_secure
 
 check: all
 	test "$$(./build/01_basic)" = 'Thong bao: Tien do: 100%% | Diem: 8'

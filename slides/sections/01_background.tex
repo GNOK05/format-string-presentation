@@ -49,10 +49,12 @@ printf("Ten: %s | Diem: %d\n", "An", 8);
 \par\smallskip{\scriptsize Nguồn~\href{https://www.gnu.org/software/libc/manual/html_node/Formatted-Output.html}{[GNU libc]}}
 \end{frame}
 
-\begin{frame}[fragile]{Dự đoán kết quả trước khi chạy}
+\begin{frame}[fragile]{Hai dấu phần trăm nằm trong dữ liệu}
 \begin{lstlisting}
 char message[] = "Tien do: 100%%";
 printf("%s\n", message);
 \end{lstlisting}
-\lead{Dòng in giữ nguyên bao nhiêu dấu phần trăm?}
+\rows{Mẫu}{\texttt{"\%s\textbackslash n"}}{Dữ liệu}{\texttt{Tien do: 100\%\%}}{Đầu ra}{\texttt{Tien do: 100\%\%}}
+\smallskip
+\small Bộ phân tích đọc mẫu. Nội dung được truyền qua \texttt{\%s} đi thẳng ra đầu ra.
 \end{frame}

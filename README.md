@@ -16,4 +16,4 @@ Các nguồn được liên kết trực tiếp từ slide. Tệp [BibTeX](refer
 
 ## Demo và diễn tập
 
-Xem [hướng dẫn demo](demo/README.md), [lịch diễn tập](notes/rehearsal.md) và [câu hỏi dự kiến](notes/questions_answers.md).
+Xem [hướng dẫn demo](demo/README.md), [kịch bản quay và diễn tập](notes/rehearsal.md).

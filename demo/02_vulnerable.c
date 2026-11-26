@@ -3,7 +3,7 @@
 
 int main(void)
 {
-    const char message[] = SAMPLE_MESSAGE;
+    char message[] = SAMPLE_MESSAGE;
 
     /* This fixed sample contains only %% and consumes no extra argument. */
     printf(message);

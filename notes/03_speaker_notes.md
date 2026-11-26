@@ -2,7 +2,7 @@
 
 Slide 18–25 · 8 phút
 
-Đọc phần lời nói ngay dưới mốc thời gian. Chữ nghiêng trong ngoặc vuông là thao tác trên sân khấu. Thay tên người bàn giao trước khi tập.
+Đọc phần lời nói ngay dưới mốc thời gian. Chữ nghiêng trong ngoặc vuông là thao tác khi quay. Thay tên người bàn giao trước khi tập.
 
 ## Slide 18 — CVE-2012-0809 trong sudo
 
@@ -14,7 +14,7 @@ Cảm ơn bạn. Nhóm em dùng CVE-2012-0809 để minh họa tại sao bối c
 
 **18:05–19:00** · 55 giây
 
-Để đánh giá hậu quả, mình dùng mô hình CIA. Chữ C là tính bí mật: dữ liệu nội bộ nào có thể bị lộ và ai nhìn thấy? Chữ I là tính toàn vẹn: dữ liệu hoặc trạng thái nào có thể bị đổi, và quyết định nào bị ảnh hưởng? Chữ A là tính sẵn sàng: chương trình có thể dừng, và người dùng bị gián đoạn trong bao lâu? Với trường hợp sudo, đặc quyền làm phạm vi hậu quả có thể rộng hơn so với một tiến trình quyền thấp. Ba câu hỏi này giúp mình giải thích mức độ ảnh hưởng bằng hậu quả cụ thể.
+Ba chữ CIA gom các hậu quả vừa xem thành ba trục. Tính bí mật xét dữ liệu nào bị lộ và ai thấy. Tính toàn vẹn xét dữ liệu hoặc trạng thái nào bị đổi. Tính sẵn sàng xét dịch vụ bị gián đoạn và người dùng phải chờ bao lâu. Với trường hợp sudo, đặc quyền làm phạm vi hậu quả có thể rộng hơn so với một tiến trình quyền thấp. Nhờ ba trục này, nhóm có thể mô tả mức độ ảnh hưởng bằng hậu quả cụ thể.
 
 ## Slide 20 — Format String và Buffer Overflow
 
@@ -40,35 +40,30 @@ Có ba lớp bảo vệ thường được nhắc đến. ASLR làm vị trí c�
 
 Đây là bản sửa ở mức mã nguồn. Với printf, mình đặt mẫu cố định chứa phần trăm s, rồi đưa message vào đối số kế tiếp. Khi ghi log bằng fprintf, cách làm tương tự. Nếu mục đích chỉ là ghi văn bản, fputs cũng là một lựa chọn và hàm này không tự thêm xuống dòng. Khi ghi vào vùng đệm bằng snprintf, ngoài việc dùng mẫu phù hợp, mình nên kiểm tra giá trị trả về nếu cắt ngắn có ảnh hưởng. Kết quả âm báo lỗi. Kết quả bằng hoặc lớn hơn dung lượng cho biết đầu ra không vừa.
 
-## Slide 24 — Chạy lại bản đã sửa
+## Slide 24 — Demo 2 — Đặt hai kết quả cạnh nhau
 
 **22:50–24:05** · 75 giây
 
-Mời mọi người nhìn lại terminal. Lần này mình chạy bản sửa với đúng thông báo lúc nãy.
+Ở lần chạy trước, dấu phần trăm thứ hai biến mất. Bây giờ mình đưa hai phiên bản vào cùng một khung hình, với đúng cùng một thông báo.
 
-*[Trong thư mục `demo`, chạy `make demo-fixed`. Đợi kết quả.]*
+*[Chuyển sang terminal. Chạy `make -s demo-record`. Giữ ba dòng kết quả trên màn hình.]*
 
-Màn hình vẫn in “Tien do: 100”, nhưng lần này giữ cả hai dấu phần trăm. Ở lời gọi này, printf phân tích mẫu cố định chỉ dẫn nó in một chuỗi. Hai dấu phần trăm nằm trong chuỗi dữ liệu ấy, nên được giữ nguyên.
+Dòng đầu là dữ liệu ban đầu, có hai dấu phần trăm. Dòng TRƯỚC gọi printf với message ở vị trí mẫu, nên còn một dấu. Dòng SAU dùng mẫu cố định có phần trăm s, nên hai dấu trong dữ liệu đều được giữ lại.
 
-*[Chỉ vào hai dấu cuối dòng.]*
+*[Rê con trỏ từ phần lời gọi sang hai kết quả ở cuối dòng. Giữ khoảng 4 giây để video nhìn rõ.]*
 
-Như vậy, điều cần kiểm tra khi viết bản sửa là thông báo đã được chuyển sang đúng vị trí, rồi đối chiếu đầu ra với dữ liệu đầu vào.
+Cột giữa cho thấy chính xác thay đổi nằm ở đâu. Bản sửa thêm một mẫu cố định và chuyển thông báo sang vị trí dành cho dữ liệu. Kết quả ở cột cuối là cách mình kiểm tra trực quan rằng bản sửa in đúng nội dung ban đầu.
 
-*[Quay lại slide. Nếu diễn tập còn dư thời gian, xem hướng dẫn GDB trong `demo/README.md`.]*
-
-## Slide 25 — Kết luận và Q&A
+## Slide 25 — Kết luận — Giữ mẫu trong tay chương trình
 
 **24:05–25:00** · 55 giây
 
-Trước khi kết thúc, nhóm em xin tóm tắt bằng ba thao tác khi đọc mã. Một là xác định đối số nào làm mẫu. Hai là truy xem nguồn nào quyết định mẫu ấy. Ba là kiểm tra các đối số có đủ và đúng kiểu không. Trong demo, chỉ cần đổi vị trí của thông báo, kết quả đổi từ một dấu phần trăm thành hai dấu như dữ liệu ban đầu. Các nguồn để đọc thêm nằm cuối slide. Cảm ơn thầy cô và các bạn đã lắng nghe. Nhóm em xin nhận câu hỏi.
+Mở đầu video, một dấu phần trăm biến mất. Khi đặt hai phiên bản cạnh nhau, nhóm em tìm ra nguyên nhân ngay ở đối số đầu của printf: nó quyết định chuỗi nào được diễn giải làm mẫu.
 
-## Khi diễn tập
+Khi rà soát lời gọi tương tự, mình có thể làm ngay ba việc: xác định mẫu, truy nguồn của mẫu, rồi kiểm tra các đối số đi kèm. Bản sửa trong ví dụ đặt mẫu trực tiếp trong mã và đưa thông báo qua đối số dữ liệu. Các nguồn về CWE-134, GCC và trường hợp sudo có trên slide cuối. Cảm ơn thầy cô và các bạn đã theo dõi phần trình bày của nhóm em.
 
-Giải thích thêm nếu được hỏi: cảnh báo format-security là một nhóm trong hệ thống kiểm tra định dạng của GCC. GDB chỉ cần dùng khi còn thời gian. Nếu chuyển terminal chậm, dùng kết quả ở slide 24 và chuyển ngay sang Q&A.
+*[Giữ slide cuối khoảng 3 giây rồi kết thúc bản ghi.]*
 
-[Câu hỏi và trả lời gợi ý](questions_answers.md)
+## Khi quay
 
-
-## Câu hỏi dành cho phần này
-
-**Hỏi: Cờ bảo vệ bộ nhớ có thay thế bản sửa?** Mỗi cờ hạn chế một nhóm hậu quả. Mẫu cố định xử lý nguyên nhân tại lời gọi.
+Chuẩn bị sẵn cảnh so sánh bằng `make -s demo-record`. Giữ ba dòng trên màn hình cho đến khi đọc xong phần giải thích.

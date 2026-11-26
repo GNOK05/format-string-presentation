@@ -5,7 +5,7 @@ Dùng Linux hoặc WSL với GCC và GNU Make. GDB dùng tùy chọn để quan 
 ```sh
 make check
 make -B demo-risk
-make demo-fixed
+make -s demo-record
 ```
 
 | Tệp | Mục đích |
@@ -17,5 +17,15 @@ make demo-fixed
 | `05_secure.c` | In nguyên văn thông báo qua mẫu cố định. |
 
 Cả hai bản dùng chuỗi `Tien do: 100%%` từ `sample.h`. Bản minh họa in `Tien do: 100%` và GCC dự kiến cảnh báo ở `printf(message)`. Bản sửa in `Tien do: 100%%` và được dựng với `-Werror=format-security`.
+
+## Khi quay video
+
+Ở slide 17, chạy `make -B demo-risk`, chỉ vào cảnh báo rồi dòng kết quả. Ở slide 24, chạy `make -s demo-record` trong một vùng terminal trống. Lệnh chạy cả hai chương trình và đặt đầu ra cạnh cùng một thông báo.
+
+```text
+DAU VAO CO DINH              | Tien do: 100%%
+TRUOC | printf(message)      | Tien do: 100%
+SAU   | printf("%s", ...)    | Tien do: 100%%
+```
 
 Để xem giá trị biến trên bản sửa, mở `gdb -q ./build/05_secure`, nhập `start` rồi `next` đến dòng gọi `printf`. Dùng `print message` để đọc chuỗi hợp lệ, sau đó `continue` để quan sát đầu ra.

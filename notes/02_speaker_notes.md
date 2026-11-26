@@ -2,7 +2,7 @@
 
 Slide 10–17 · 9 phút
 
-Đọc phần lời nói ngay dưới mốc thời gian. Chữ nghiêng trong ngoặc vuông là thao tác trên sân khấu. Thay tên người bàn giao trước khi tập.
+Đọc phần lời nói ngay dưới mốc thời gian. Chữ nghiêng trong ngoặc vuông là thao tác khi quay. Thay tên người bàn giao trước khi tập.
 
 ## Slide 10 — Dữ liệu đi vào vị trí mẫu
 
@@ -44,29 +44,26 @@ Tiếp theo là Memory Write. Chỉ thị phần trăm n có một chức năng 
 
 **14:10–15:15** · 65 giây
 
-Một trạng thái thay đổi có thể làm đường thực thi thay đổi theo. Giả sử một tác vụ chỉ được chạy khi cờ hoàn tất được bật. Nếu cờ có giá trị sai, chương trình có thể chạy tác vụ quá sớm hoặc bỏ qua tác vụ cần chạy. Đó đã là ảnh hưởng tới luồng xử lý của ứng dụng. Những ảnh hưởng nghiêm trọng hơn phụ thuộc dữ liệu nào bị tác động, quyền của tiến trình và các lớp bảo vệ có mặt. Vì vậy, mình mô tả tác động theo bối cảnh cụ thể. Bây giờ nhóm sẽ quay về ví dụ tiến độ để quan sát điều có thể lặp lại trên máy lớp.
+Một trạng thái thay đổi có thể làm đường thực thi thay đổi theo. Giả sử một tác vụ chỉ được chạy khi cờ hoàn tất được bật. Nếu cờ có giá trị sai, chương trình có thể chạy tác vụ quá sớm hoặc bỏ qua tác vụ cần chạy. Đó đã là ảnh hưởng tới luồng xử lý của ứng dụng. Những ảnh hưởng nghiêm trọng hơn phụ thuộc dữ liệu nào bị tác động, quyền của tiến trình và các lớp bảo vệ có mặt. Vì vậy, mình mô tả tác động theo bối cảnh cụ thể. Bây giờ nhóm sẽ quay về ví dụ tiến độ để quan sát điều có thể lặp lại trong terminal.
 
-## Slide 17 — Demo cục bộ: mẫu diễn giải %%
+## Slide 17 — Demo 1 — Từ hai dấu phần trăm còn một
 
 **15:15–17:00** · 105 giây
 
-Mời thầy cô và các bạn nhìn sang cửa sổ terminal. Trước khi chạy, mình có thông báo với hai dấu phần trăm và truyền nó trực tiếp vào vị trí mẫu. Các bạn thử dự đoán trên màn hình sẽ còn mấy dấu.
+Bây giờ mình sẽ để chương trình tự cho thấy điều vừa phân tích. Trên slide, thông báo cố định kết thúc bằng hai dấu phần trăm. Trong mã, mình đưa nó thẳng vào đối số mẫu của printf.
 
-*[Chuyển sang terminal trong thư mục `demo`. Chạy `make -B demo-risk`.]*
+*[Giữ slide đủ để thấy dòng mã và kết quả dự kiến. Chuyển sang terminal 16:9 đã mở ở thư mục `demo`, phông lớn. Chạy `make -B demo-risk`.]*
 
-Dòng cảnh báo trỏ vào lời gọi printf dùng biến làm mẫu. Còn ở đầu ra, các bạn thấy “Tien do: 100” theo sau bởi đúng một dấu phần trăm. Vì trong mẫu, cặp dấu phần trăm có ý nghĩa in một dấu, kết quả này lặp lại được.
+Dòng cảnh báo của trình biên dịch trỏ vào `printf(message)`. Nó cho mình biết chỗ cần xem lại trong mã. Ngay bên dưới là kết quả chương trình thật sự in ra.
 
-*[Dừng để lớp đối chiếu cảnh báo với đầu ra rồi quay lại slide.]*
+*[Rê con trỏ vào dòng cảnh báo rồi xuống `Tien do: 100%`. Giữ khung hình khoảng 4 giây.]*
 
-Cảnh báo đến từ trình biên dịch. Dòng tiến độ là kết quả khi chương trình chạy. Phần tiếp theo sẽ xem lỗi dạng này có ý nghĩa gì trong phần mềm thực tế và kiểm tra bản sửa. Em xin mời bạn [tên người 3].
+Ở cuối dòng chỉ còn một dấu phần trăm. Cặp dấu ban đầu đã được bộ phân tích mẫu đọc như một chỉ dẫn. Chuỗi trong demo được cố định để kết quả này lặp lại được và không cần đọc thêm đối số. Dấu phần trăm biến mất cho ta thấy sự thay đổi vai trò của dữ liệu. Trong một ứng dụng nhận mẫu từ bên ngoài, việc đổi vai trò ấy mới là điều cần rà soát.
 
-## Khi diễn tập
+*[Quay lại slide, rồi cắt sang phần Người 3.]*
 
-Giải thích thêm nếu được hỏi: thao tác đọc có thể xảy ra trong tiến trình trước khi dữ liệu tới một người quan sát. Hai tệp 03 và 04 là minh họa khái niệm với dữ liệu nội bộ cố định. Khi terminal gặp lỗi, đọc dòng kết quả ở slide 17 và mô tả vị trí của cảnh báo.
+Bạn [tên người 3] sẽ nối từ ví dụ cục bộ sang một CVE thực tế, rồi đặt đầu ra của hai phiên bản cạnh nhau.
 
-[Câu hỏi và trả lời gợi ý](questions_answers.md)
+## Khi quay
 
-
-## Câu hỏi dành cho phần này
-
-**Hỏi: Dòng in một dấu phần trăm có chứng minh rò rỉ bộ nhớ?** Không. Nó chỉ chứng minh thông báo đã được diễn giải như mẫu. Chuỗi demo không cần đối số bổ sung.
+Chuẩn bị terminal trước khi bắt đầu phần 2. Chạy lại bản demo với `-B` để cảnh báo hiện khi ghi hình.

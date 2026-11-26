@@ -35,17 +35,22 @@ fputs(message, stdout);
 \small Khi dùng \texttt{snprintf}, kiểm tra kết quả nếu việc cắt ngắn ảnh hưởng đến ứng dụng.
 \end{frame}
 
-\begin{frame}[fragile]{Chạy lại bản đã sửa}
+\begin{frame}[fragile]{Demo 2 — Đặt hai kết quả cạnh nhau}
 \begin{lstlisting}
-make demo-fixed
+make -s demo-record
 \end{lstlisting}
-\lead{Kết quả: \texttt{Tien do: 100\%\%}}
 \medskip
-Mẫu cố định nhận thông báo như dữ liệu. Bản sửa dùng cờ nghiêm ngặt với cảnh báo bảo mật định dạng.
+\begin{lstlisting}[language={}]
+DAU VAO CO DINH              | Tien do: 100%%
+TRUOC | printf(message)      | Tien do: 100%
+SAU   | printf("%s", ...)    | Tien do: 100%%
+\end{lstlisting}
+\medskip
+\lead{Cùng dữ liệu. Bản sửa giữ nguyên cả hai dấu.}
 \end{frame}
 
-\begin{frame}{Kết luận và Q\&A}
-\lead{Mẫu đến từ đâu? Đối số có đúng kiểu và đủ số lượng?}
+\begin{frame}{Kết luận — Giữ mẫu trong tay chương trình}
+\rows{Xác định}{Tìm đối số mà hàm dùng làm mẫu.}{Truy nguồn}{Kiểm tra bên nào quyết định nội dung mẫu.}{Khắc phục}{Dùng mẫu cố định và truyền thông báo qua đối số dữ liệu.}
 \medskip
 \small Nguồn đọc tiếp:
 \href{https://cwe.mitre.org/data/definitions/134.html}{MITRE CWE-134},
