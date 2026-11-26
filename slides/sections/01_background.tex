@@ -1,0 +1,58 @@
+\section{Người 1 · Nền tảng}
+
+\begin{frame}[plain]
+{\color{accent}\bfseries AN TOÀN MÁY TÍNH}\par\vspace{5mm}
+{\fontsize{31}{33}\selectfont\bfseries Format String\\Vulnerability\par}
+\vspace{4mm}{\Large Lỗ hổng chuỗi định dạng trong C\par}
+\vspace{7mm}{\color{muted}Đầu vào có thể đổi cách chương trình in như thế nào?}
+\end{frame}
+
+\begin{frame}{Ba phần của bài trình bày}
+\rows{Người 1 · 8 phút}{Tổng quan và kiến thức nền tảng.}{Người 2 · 9 phút}{Cơ chế, hậu quả và demo.}{Người 3 · 8 phút}{CVE, phòng chống và kết luận.}
+\end{frame}
+
+\begin{frame}{CWE-134 và ranh giới tin cậy}
+\flow{Nguồn bên ngoài}{Đối số định dạng}{Bộ phân tích mẫu}
+\lead{CWE-134 xuất hiện khi nguồn bên ngoài chi phối mẫu.}
+\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[CWE-134]}}
+\end{frame}
+
+\begin{frame}{Các vùng nhớ của tiến trình}
+\rows{Text}{Chứa mã lệnh.}{Data / BSS}{Chứa dữ liệu tĩnh đã khởi tạo hoặc dữ liệu tĩnh được khởi tạo về 0.}{Heap / Stack}{Heap phục vụ cấp phát động. Stack phục vụ các lời gọi và dữ liệu tạm.}
+\small Đây là mô hình khái niệm. Bố cục thực tế phụ thuộc hệ thống.
+\end{frame}
+
+\begin{frame}{Stack frame và calling convention}
+\flow{Hàm gọi}{ABI quy định cách truyền}{Hàm được gọi}
+\rows{Thanh ghi}{Một số đối số đi qua thanh ghi trên System V AMD64.}{Stack frame}{Có thể giữ dữ liệu cục bộ và thông tin phục vụ lời gọi.}{ABI}{Quy ước cụ thể thay đổi giữa nền tảng.}
+\par\smallskip{\scriptsize Nguồn~\href{https://github.com/hjl-tools/x86-psABI/wiki/x86-64-psABI}{[AMD64 ABI]}}
+\end{frame}
+
+\begin{frame}[fragile]{Hàm biến đối số}
+\begin{lstlisting}
+int printf(const char *restrict format, ...);
+\end{lstlisting}
+\flow{\texttt{va\_start}}{\texttt{va\_arg}}{\texttt{va\_end}}
+\small \texttt{va\_list} theo dõi việc duyệt các đối số. \par\smallskip{\scriptsize Nguồn~\href{https://www.gnu.org/software/libc/manual/html_node/Formatted-Output.html}{[GNU libc]}}
+\end{frame}
+
+\begin{frame}[fragile]{printf xử lý mẫu như thế nào?}
+\begin{lstlisting}
+printf("Ten: %s | Diem: %d\n", "An", 8);
+\end{lstlisting}
+\flow{Đọc một phần của mẫu}{Lấy đối số nếu cần}{Phát đầu ra}
+\lead{Kết quả: \texttt{Ten: An | Diem: 8}}
+\end{frame}
+
+\begin{frame}{Các format specifier thường gặp}
+\rows{\texttt{\%s}}{In chuỗi qua con trỏ tới ký tự.}{\texttt{\%d}}{In giá trị kiểu \texttt{int} ở dạng thập phân.}{\texttt{\%\%}}{In một dấu phần trăm và dùng 0 đối số.}
+\par\smallskip{\scriptsize Nguồn~\href{https://www.gnu.org/software/libc/manual/html_node/Formatted-Output.html}{[GNU libc]}}
+\end{frame}
+
+\begin{frame}[fragile]{Dự đoán kết quả trước khi chạy}
+\begin{lstlisting}
+char message[] = "Tien do: 100%%";
+printf("%s\n", message);
+\end{lstlisting}
+\lead{Dòng in giữ nguyên bao nhiêu dấu phần trăm?}
+\end{frame}

@@ -1,0 +1,46 @@
+\usepackage{fontspec}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf]
+\usepackage{booktabs,tikz,listings}
+\definecolor{ink}{HTML}{132A3A}
+\definecolor{accent}{HTML}{006B62}
+\definecolor{muted}{HTML}{425B66}
+\definecolor{paper}{HTML}{F5F9FA}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{footline}{fg=muted}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace{3mm}\nointerlineskip%
+  \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}%
+  \usebeamerfont{frametitle}\insertframetitle\par%
+  \vspace{1.4mm}{\color{accent}\rule{12mm}{0.65pt}}\end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{10mm}\footnotesize\insertsectionhead\hfil{\color{accent}\rule{\dimexpr \insertframenumber pt\relax}{1pt}}\hspace{2mm}
+  \insertframenumber{} / \inserttotalframenumber\hspace{10mm}}\vspace{2.5mm}%
+}
+\newcommand{\lead}[1]{{\large\bfseries\color{accent}#1}\par}
+\usetikzlibrary{arrows.meta,positioning}
+\lstset{language=C,basicstyle=\ttfamily\small,backgroundcolor=\color{white},keywordstyle=\color{accent},showstringspaces=false,columns=fullflexible,keepspaces=true,frame=none,xleftmargin=2mm}
+\newcommand{\flow}[3]{%
+  \par\medskip\centering
+  \begin{tikzpicture}[node distance=9mm,topic/.style={text width=29mm,minimum height=10mm,align=center,font=\small\bfseries,fill=accent!8,text=ink},connector/.style={-{Stealth},thick,accent}]
+  \node[topic] (a) {#1};
+  \node[topic,right=of a] (b) {#2};
+  \node[topic,right=of b] (c) {#3};
+  \draw[connector] (a) -- (b);
+  \draw[connector] (b) -- (c);
+  \end{tikzpicture}\par\medskip\raggedright
+}
+\newcommand{\rows}[6]{%
+  \par\medskip\renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}p{.22\textwidth}p{.72\textwidth}@{}}
+  \textbf{#1}&#2\\\midrule
+  \textbf{#3}&#4\\\midrule
+  \textbf{#5}&#6
+  \end{tabular}\par
+}

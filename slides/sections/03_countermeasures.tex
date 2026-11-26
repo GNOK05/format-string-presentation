@@ -1,0 +1,56 @@
+\section{Người 3 · Phòng chống}
+
+\begin{frame}{CVE-2012-0809 trong sudo}
+\lead{Lỗi định dạng trong đường gỡ lỗi của sudo.}
+\medskip
+Người dùng cục bộ có thể leo thang đặc quyền trong các phiên bản bị ảnh hưởng. \par\smallskip{\scriptsize Nguồn~\href{https://security-tracker.debian.org/tracker/CVE-2012-0809}{[Debian]}}
+\end{frame}
+
+\begin{frame}{Đánh giá ảnh hưởng bằng mô hình CIA}
+\rows{Confidentiality}{Dữ liệu nội bộ bị lộ qua đầu ra.}{Integrity}{Trạng thái hoặc dữ liệu bị thay đổi ngoài dự kiến.}{Availability}{Ứng dụng dừng hoặc gián đoạn.}
+\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[CWE-134]}}
+\end{frame}
+
+\begin{frame}{Format String và Buffer Overflow}
+\rows{CWE-134}{Sai ranh giới giữa mẫu điều khiển và dữ liệu.}{CWE-120}{Thao tác sao chép có thể vượt kích thước đích.}{Kiểm tra}{Truy nguồn mẫu và kiểm tra giới hạn bộ đệm.}
+\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[CWE-134]} \href{https://cwe.mitre.org/data/definitions/120.html}{[CWE-120]}}
+\end{frame}
+
+\begin{frame}{Các lớp bảo vệ bộ nhớ}
+\rows{ASLR}{Ngẫu nhiên hóa vị trí một số vùng địa chỉ.}{NX}{Giới hạn việc thực thi trên các trang được đánh dấu không thực thi.}{Stack protector}{Có thể phát hiện một số thay đổi bất thường trên stack.}
+\small Sửa nguyên nhân tại lời gọi vẫn là biện pháp chính. \par\smallskip{\scriptsize Nguồn~\href{https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html\#randomize-va-space}{[Linux]} \href{https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html}{[GCC hardening]}}
+\end{frame}
+
+\begin{frame}{Phát hiện khi rà soát và biên dịch}
+\rows{Rà soát}{Theo dấu đối số mẫu trong lời gọi và hàm bao ghi log.}{GCC}{Bật \texttt{-Wformat=2} và \texttt{-Werror=format-security}.}{Kiểm thử}{Đối chiếu đầu ra với chuỗi chứa dấu phần trăm.}
+\par\smallskip{\scriptsize Nguồn~\href{https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html}{[GCC]}}
+\end{frame}
+
+\begin{frame}[fragile]{Khắc phục tại nơi gọi}
+\begin{lstlisting}
+printf("%s\n", message);
+fprintf(log, "%s\n", message);
+fputs(message, stdout);
+\end{lstlisting}
+\small Khi dùng \texttt{snprintf}, kiểm tra kết quả nếu việc cắt ngắn ảnh hưởng đến ứng dụng.
+\end{frame}
+
+\begin{frame}[fragile]{Chạy lại bản đã sửa}
+\begin{lstlisting}
+make demo-fixed
+\end{lstlisting}
+\lead{Kết quả: \texttt{Tien do: 100\%\%}}
+\medskip
+Mẫu cố định nhận thông báo như dữ liệu. Bản sửa dùng cờ nghiêm ngặt với cảnh báo bảo mật định dạng.
+\end{frame}
+
+\begin{frame}{Kết luận và Q\&A}
+\lead{Mẫu đến từ đâu? Đối số có đúng kiểu và đủ số lượng?}
+\medskip
+\small Nguồn đọc tiếp:
+\href{https://cwe.mitre.org/data/definitions/134.html}{MITRE CWE-134},
+\href{https://www.gnu.org/software/libc/manual/html_node/Formatted-Output.html}{GNU C Library},
+\href{https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html}{GCC},
+\href{https://security-tracker.debian.org/tracker/CVE-2012-0809}{Debian Security Tracker}.
+\par Danh mục đầy đủ nằm trong \texttt{references.bib}.
+\end{frame}
