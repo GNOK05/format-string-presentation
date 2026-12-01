@@ -1,38 +1,47 @@
 \section{Người 3 · Phòng chống}
 
 \begin{frame}{CVE-2012-0809 trong sudo}
-\lead{Lỗi định dạng trong đường gỡ lỗi của sudo.}
-\medskip
-Người dùng cục bộ có thể leo thang đặc quyền trong các phiên bản bị ảnh hưởng. \par\smallskip{\scriptsize Nguồn~\href{https://security-tracker.debian.org/tracker/CVE-2012-0809}{[Debian]}}
+\lead{Lỗi định dạng trong cơ chế gỡ lỗi \texttt{sudo\_debug()} của \texttt{sudo}.}
+\rows{Phạm vi}{Ảnh hưởng các phiên bản \texttt{sudo 1.8.0 -- 1.8.3p1} chạy với đặc quyền \texttt{root}.}{Nguyên nhân}{Tên chương trình từ người dùng đi vào vị trí chuỗi định dạng khi ghi thông tin gỡ lỗi.}{Hệ quả \& bài học}{Cho phép người dùng cục bộ leo thang đặc quyền; phải rà soát cả hàm log và debug.}
+\par\smallskip{\scriptsize Nguồn~\href{https://security-tracker.debian.org/tracker/CVE-2012-0809}{[Debian Security Tracker]}}
 \end{frame}
 
 \begin{frame}{Đánh giá ảnh hưởng bằng mô hình CIA}
-\rows{Confidentiality}{Dữ liệu nội bộ bị lộ qua đầu ra.}{Integrity}{Trạng thái hoặc dữ liệu bị thay đổi ngoài dự kiến.}{Availability}{Ứng dụng dừng hoặc gián đoạn.}
-\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[CWE-134]}}
+\lead{Quy đổi hậu quả của CWE-134 theo ba trục bảo mật.}
+\rows{Confidentiality}{Lộ địa chỉ và dữ liệu nội bộ trên thanh ghi/stack qua đầu ra (như bước dò \texttt{\%p}).}{Integrity}{Ghi đè biến trạng thái ngoài dự kiến (như đổi \texttt{target\_val} trong \texttt{vul.c}).}{Availability}{Truy cập con trỏ không hợp lệ làm tiến trình dừng đột ngột, gián đoạn dịch vụ.}
+\par\smallskip{\scriptsize\color{muted}Khi tiến trình chạy với đặc quyền cao (như \texttt{sudo}), phạm vi ảnh hưởng trên cả ba trục đều khuếch đại.\par}
+\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[MITRE CWE-134]}}
 \end{frame}
 
 \begin{frame}{Format String và Buffer Overflow}
-\rows{CWE-134}{Sai ranh giới giữa mẫu điều khiển và dữ liệu.}{CWE-120}{Thao tác sao chép có thể vượt kích thước đích.}{Kiểm tra}{Truy nguồn mẫu và kiểm tra giới hạn bộ đệm.}
-\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[CWE-134]} \href{https://cwe.mitre.org/data/definitions/120.html}{[CWE-120]}}
+\rows{CWE-134}{Sai ranh giới giữa mẫu điều khiển và dữ liệu; có thể ghi trực tiếp vào địa chỉ đích.}{CWE-120}{Thao tác sao chép vượt kích thước vùng đệm, ghi tràn tuần tự sang vùng lân cận.}{Lưu ý \texttt{snprintf}}{Giới hạn độ dài ghi để tránh tràn đệm, nhưng \textbf{vẫn phải dùng mẫu cố định}.}
+\par\smallskip{\scriptsize Nguồn~\href{https://cwe.mitre.org/data/definitions/134.html}{[MITRE CWE-134]} \href{https://cwe.mitre.org/data/definitions/120.html}{[MITRE CWE-120]}}
 \end{frame}
 
-\begin{frame}{Các lớp bảo vệ bộ nhớ}
-\rows{ASLR}{Ngẫu nhiên hóa vị trí một số vùng địa chỉ.}{NX}{Giới hạn việc thực thi trên các trang được đánh dấu không thực thi.}{Stack protector}{Có thể phát hiện một số thay đổi bất thường trên stack.}
-\small Sửa nguyên nhân tại lời gọi vẫn là biện pháp chính. \par\smallskip{\scriptsize Nguồn~\href{https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html\#randomize-va-space}{[Linux]} \href{https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html}{[GCC hardening]}}
+\begin{frame}{Các lớp bảo vệ bộ nhớ và liên hệ bài Lab}
+\rows{ASLR}{Ngẫu nhiên hóa địa chỉ stack/heap; bài lab phải tắt qua \texttt{setarch -R} để cố định \texttt{0x7fffffffdec8}.}{NX / DEP}{Chặn thực thi mã trên stack, nhưng không ngăn việc thay đổi biến dữ liệu bằng \texttt{\%n}.}{Stack protector}{Phát hiện ghi tràn tuần tự qua canary, \textbf{không chặn} ghi trực tiếp tới địa chỉ đích.}
+\par\smallskip
+\small Các lớp bảo vệ chỉ làm tăng độ khó khai thác; sửa nguyên nhân tại lời gọi vẫn là biện pháp chính. \par\smallskip{\scriptsize Nguồn~\href{https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html\#randomize-va-space}{[Linux]} \href{https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html}{[GCC hardening]}}
 \end{frame}
 
 \begin{frame}{Phát hiện khi rà soát và biên dịch}
-\rows{Rà soát}{Theo dấu đối số mẫu trong lời gọi và hàm bao ghi log.}{GCC}{Bật \texttt{-Wformat=2} và \texttt{-Werror=format-security}.}{Kiểm thử}{Đối chiếu đầu ra với chuỗi chứa dấu phần trăm.}
-\par\smallskip{\scriptsize Nguồn~\href{https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html}{[GCC]}}
+\flow{Rà soát mã nguồn}{Cảnh báo trình biên dịch}{Kiểm thử hồi quy}
+\rows{Rà soát}{Truy nguồn tham số định dạng tại \texttt{printf}, \texttt{fprintf} và mọi hàm bao ghi log.}{GCC hardening}{Bật \texttt{-Wformat=2}, \texttt{-Werror=format-security} và \texttt{\_FORTIFY\_SOURCE=2}.}{Kiểm thử}{Đưa chuỗi chứa \texttt{\%\%}, \texttt{\%p}, \texttt{\%n} vào đầu vào và đối chiếu in nguyên văn.}
+\par\smallskip{\scriptsize Nguồn~\href{https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html}{[GCC Warning Options]}}
 \end{frame}
 
-\begin{frame}[fragile]{Khắc phục tại nơi gọi}
-\begin{lstlisting}
-printf("%s\n", message);
+\begin{frame}[fragile]{Khắc phục tại nơi gọi (trên \texttt{demo} và \texttt{vul.c})}
+\begin{lstlisting}[commentstyle=\color{muted}]
+/* Khong an toan (vul.c dong 63): */
+printf(user_input);
+
+/* Khac phuc: luon giu chuoi mau co dinh */
+printf("%s", user_input);
 fprintf(log, "%s\n", message);
 fputs(message, stdout);
 \end{lstlisting}
-\small Khi dùng \texttt{snprintf}, kiểm tra kết quả nếu việc cắt ngắn ảnh hưởng đến ứng dụng.
+\smallskip
+\small Khi dùng \texttt{snprintf}, kiểm tra giá trị trả về: kết quả âm báo lỗi, kết quả $\ge$ kích thước đệm cho biết chuỗi đã bị cắt ngắn.
 \end{frame}
 
 \begin{frame}[fragile]{Demo 2 — Đặt hai kết quả cạnh nhau}
@@ -46,16 +55,16 @@ TRUOC | printf(message)      | Tien do: 100%
 SAU   | printf("%s", ...)    | Tien do: 100%%
 \end{lstlisting}
 \medskip
-\lead{Cùng dữ liệu. Bản sửa giữ nguyên cả hai dấu.}
+\lead{Cùng dữ liệu. Bản sửa giữ nguyên cả hai dấu và dựng sạch với \texttt{-Werror=format-security}.}
 \end{frame}
 
 \begin{frame}{Kết luận — Giữ mẫu trong tay chương trình}
-\rows{Xác định}{Tìm đối số mà hàm dùng làm mẫu.}{Truy nguồn}{Kiểm tra bên nào quyết định nội dung mẫu.}{Khắc phục}{Dùng mẫu cố định và truyền thông báo qua đối số dữ liệu.}
+\rows{Xác định}{Tìm đối số mà hàm định dạng sử dụng làm chuỗi mẫu.}{Truy nguồn}{Kiểm tra bên nào kiểm soát nội dung mẫu, kể cả đường log và gỡ lỗi.}{Khắc phục}{Dùng mẫu cố định (\texttt{"\%s"}), truyền dữ liệu qua đối số sau và bật cảnh báo GCC.}
 \medskip
 \small Nguồn đọc tiếp:
 \href{https://cwe.mitre.org/data/definitions/134.html}{MITRE CWE-134},
 \href{https://www.gnu.org/software/libc/manual/html_node/Formatted-Output.html}{GNU C Library},
 \href{https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html}{GCC},
 \href{https://security-tracker.debian.org/tracker/CVE-2012-0809}{Debian Security Tracker}.
-\par Danh mục đầy đủ nằm trong \texttt{references.bib}.
+\par Danh mục đầy đủ nằm trong \texttt{references/references.bib}.
 \end{frame}
