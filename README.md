@@ -1,12 +1,12 @@
 # Format String Vulnerability
 
-Bài thuyết trình môn An toàn máy tính · 25 slide · 25 phút · 3 người.
+Bài thuyết trình môn An toàn máy tính · 33 slide · 28 phút · 3 người.
 
 | Người | Slide | Giờ trình bày | Mã slide | Lời thuyết minh |
 |---|---|---|---|---|
 | 1 | 1–9 | 0:00–8:00 | [Phần 1](slides/sections/01_background.tex) | [Người 1](notes/01_speaker_notes.md) |
-| 2 | 10–17 | 8:00–17:00 | [Phần 2](slides/sections/02_exploitation.tex) | [Người 2](notes/02_speaker_notes.md) |
-| 3 | 18–25 | 17:00–25:00 | [Phần 3](slides/sections/03_countermeasures.tex) | [Người 3](notes/03_speaker_notes.md) |
+| 2 | 10–25 | 8:00–20:00 | [Phần 2](slides/sections/02_exploitation.tex) | [Người 2](notes/02_speaker_notes.md) |
+| 3 | 26–33 | 20:00–28:00 | [Phần 3](slides/sections/03_countermeasures.tex) | [Người 3](notes/03_speaker_notes.md) |
 
 ## Biên dịch
 
